@@ -4,7 +4,7 @@ interface Props { hideName?: boolean; }
 const { hideName = false } = Astro.props;
 const pathname = Astro.url.pathname;
 ---
-<header class="site-header">
+<header class="site-header" data-nosnippet>
   <div class="nav-inner">
     {!hideName && <a href="/" class="wordmark">Krishi Saripalli</a>}
     <nav class="desktop-nav" aria-label="Main navigation">
