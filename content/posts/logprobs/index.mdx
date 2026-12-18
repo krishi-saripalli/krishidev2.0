@@ -207,6 +207,9 @@ $$
 
 It's curious that `torch.distributions` doesn't support this out of the box, though it didn't end up being that much code. JAX does have support via `PlackettLuce.experimental_sample_and_log_prob` from TensorFlow Probability[^tfp], but only for sampling full permutations (i.e when $k = n$).
 
+
+> **Update** PyTorch has an open [issue](https://github.com/pytorch/pytorch/issues/38684) tracking Plackett–Luce support in `torch.distributions`
+
 [^wijk26]: https://klaswijk.github.io/blog/2026/topk_sampling_beyond_gumbel_topk/
 
 [^vieira14]: https://timvieira.github.io/blog/gumbel-max-trick/

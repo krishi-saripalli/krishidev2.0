@@ -1,0 +1,7 @@
+packages: []
+
+overrides:
+  katex: $katex
+
+onlyBuiltDependencies:
+  - esbuild
