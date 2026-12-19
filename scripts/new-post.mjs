@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-const [slug, ...titleParts] = process.argv.slice(2);
+const args = process.argv.slice(2);
+if (args[0] === '--') args.shift();
+const [slug, ...titleParts] = args;
 if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-  console.error('Usage: npm run new:post -- my-post "My post title"'); process.exit(1);
+  console.error('Usage: pnpm run new:post my-post "My post title"'); process.exit(1);
 }
 const directory = path.resolve('content/posts', slug);
 if (fs.existsSync(directory)) { console.error(`Already exists: ${directory}`); process.exit(1); }

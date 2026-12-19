@@ -1,0 +1,52 @@
+---
+/**
+ * The output of a modulation layer: one vector chunked into (shift, scale, gate).
+ * Chips use the same outline as the modality's tokens: dotted for text, dashed for
+ * references, solid for the noisy image tokens. The tint marks them as timestep-derived.
+ * Pass several modalities to draw the concatenated values of a joint token sequence:
+ * each chip is then split into one segment per modality, with its label above.
+ */
+type Modality = 'text' | 'references' | 'noise';
+interface Props {
+  modality: Modality | readonly Modality[];
+  orient?: 'row' | 'column';
+  labels?: boolean;
+  parts?: readonly string[];
+}
+
+const { modality, orient = 'row', labels = true, parts = ['shift', 'scale', 'gate'] } = Astro.props;
+const segments = typeof modality === 'string' ? [modality] : modality;
+const joint = segments.length > 1;
+---
+
+<div class:list={['triple', orient, { bare: !labels, joint }]} aria-hidden="true">
+  {parts.map(part => (
+    <span class="chip">
+      {labels && <span class="name">{part}</span>}
+      <span class="bar">
+        {segments.map(m => <span class:list={['segment', m]}><svg><rect width="100%" height="100%" /></svg></span>)}
+      </span>
+    </span>
+  ))}
+</div>
+
+<style>
+  .triple { --bar: 16px; display: flex; gap: 3px; font: 10px/1 ui-monospace, Menlo, monospace; color: #e0e7ef; }
+  .column { flex-direction: column; }
+  .bare { --bar: 7px; gap: 2px; }
+  .chip { position: relative; z-index: 1; flex: 1; min-width: 0; display: grid; }
+  .bar { display: flex; gap: 2px; height: var(--bar); }
+  .segment { position: relative; flex: 1; }
+  .segment svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  rect { fill: #24395a; stroke: currentColor; stroke-width: 1; }
+  .text rect { stroke-dasharray: 0 4; stroke-linecap: round; stroke-width: 1.4; }
+  .references rect { stroke-dasharray: 5 3; }
+  /* One modality: the label sits inside the chip. Several: above the segmented bar. */
+  .name { text-align: center; white-space: nowrap; }
+  .triple:not(.joint) .name { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; }
+  .joint .chip { gap: 4px; }
+  @container (max-width: 520px) {
+    .triple { font-size: 9px; }
+    .triple:not(.bare) { --bar: 14px; }
+  }
+</style>

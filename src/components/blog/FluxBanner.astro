@@ -1,0 +1,38 @@
+<figure class="flux-banner" aria-label="Black Forest Labs icon drawn in ASCII characters">
+  <canvas aria-hidden="true"></canvas>
+</figure>
+
+<style>
+  canvas { display: block; width: 100%; aspect-ratio: 20 / 7; }
+</style>
+
+<script>
+  import { createAsciiGrid } from '../../lib/ascii';
+  import { mountCanvas } from '../../lib/canvas';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.flux-banner canvas');
+  if (canvas) {
+    const columns = 80, rows = 19;
+    const aspect = 20 / 7;
+    const drawGrid = createAsciiGrid(columns, rows);
+    // Sample the icon from the supplied logotype once, retaining coverage at diagonal edges.
+    const mask = document.createElement('canvas');
+    mask.width = columns;
+    mask.height = rows;
+    const ink = mask.getContext('2d')!;
+    ink.translate(columns / 2, rows / 2);
+    // Fit the 138-unit-high mark to 13 rows, compensating for rectangular character cells.
+    const scaleY = 13 / 138;
+    ink.scale(scaleY * columns / (aspect * rows), scaleY);
+    ink.translate(-98.293, -70);
+    ink.fill(new Path2D('M140.05 59.8387h-20.846L98.3584 30.4716 33.3311 121.982h20.8896l44.1367-62.1413h20.8456L75.0664 121.982h20.9482L140.05 59.8387l56.243 79.1863h-15.732v.001h-17.175v-16.977L140.05 89.2059l-23.206 32.7801v17.039H62.9609l-.0009.002H42.1143l.0009-.002H.292969L98.3584.973511 140.05 59.8387Z'));
+    const pixels = ink.getImageData(0, 0, columns, rows).data;
+
+    mountCanvas(canvas, (context, width, height, seconds) => {
+      drawGrid(context, width, height, seconds, (column, row) => {
+        const coverage = pixels[(row * columns + column) * 4 + 3] / 255;
+        return coverage > .24 ? 1 : 0;
+      });
+    }, width => width / aspect);
+  }
+</script>

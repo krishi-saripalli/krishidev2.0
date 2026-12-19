@@ -1,0 +1,87 @@
+---
+import request from './request.json';
+
+const { prompt, boxes } = request;
+const opening = 'Redraw the entire region occupied by the cactus <cactus_1> as the lush fern <fern> from the second image, placing it on the left side of the tabletop and the cactus as the large potted fern <fern_2> in the left half of the canvas';
+const caption = opening + ', and place the cactus <cactus_1> on the right as the potted cactus <cactus_2> in the right half, with the fern and cactus standing side by side. Replace the plain white wall <wall_1> with a smooth pastel-yellow wall <wall_2> carrying soft diffuse shadows behind both plants. Keep the lamp <lamp_1> and candle <candle_1> fixed in their exact positions, and match the canvas lighting, perspective, and grain with clean boundaries into the untouched tabletop <table_1>; keep every other untargeted region identical to the canvas, pixel for pixel.';
+const excerpt = caption.split(' Keep the lamp')[0];
+const rewrittenBox = [
+  '[{"id": "fern",',
+  '"from": "ref_image_1",',
+  '"src_bbox": [200, 111, 893, 867],',
+  '"tgt_bbox": [295, 503, 901, 974],',
+  '"desc": "A dense,...',
+];
+
+const metadata = boxes.flatMap(({ id, desc, from, src_bbox, tgt_bbox }, i) => [
+  { id, text: `${i ? ' ' : '['}{"id": ${JSON.stringify(id)}, ` },
+  { id, field: 'desc', text: `"desc": ${JSON.stringify(desc)},` },
+  { id, field: 'field', text: `"from": ${JSON.stringify(from)},` },
+  { id, field: 'field', text: `"src_bbox": [${src_bbox.join(', ')}],` },
+  { id, field: 'field', text: `"tgt_bbox": [${tgt_bbox.join(', ')}]${i === boxes.length - 1 ? '}]' : '},'}` },
+]);
+const highlight = (text: string) => text.split(/(\bfern\b|\bcatcus\b|\bcactus\b|<(?:fern|cactus)(?:_\d+)?>)/).map(part => ({
+  text: part,
+  color: part.includes('fern') ? 'fern' : /catcus|cactus/.test(part) ? 'catcus' : '',
+}));
+---
+
+<figure aria-label="Prompt upsampling" id="prompt-upsampling">
+  <div class="scene" aria-hidden="true">
+    <div class="original">
+      <div class="line">{highlight(prompt).map(part => <span class={part.color}><span>{part.text}</span></span>)}</div>
+      <div class="metadata">{metadata.map(part => <span class:list={[part.id, part.field]}><span>{part.text}</span></span>)}</div>
+    </div>
+    <div class="expanded">
+      <div class="line">{highlight(excerpt + '…').map(part => <span class={part.color}>{part.text}</span>)}</div>
+      <div class="metadata fern">{rewrittenBox.map((field, i) => <span class:list={{ field: i > 0 }}>{field.replace('...', '…')}</span>)}</div>
+    </div>
+  </div>
+  <span class="sr-only">The upsampler expands the prompt, tags the plants, and retains their bounding box metadata.</span>
+</figure>
+
+<style>
+  figure { container-type: inline-size; }
+  .scene {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 5cqi, 36px);
+    font: 14px/1.55 ui-monospace, Menlo, monospace;
+    color: #e0e7ef;
+    position: relative;
+  }
+  .scene::after {
+    content: '';
+    position: absolute;
+    inset: 0 50% 0 auto;
+    border-left: 1px solid var(--line);
+  }
+  .fern { color: #83cdfb; }
+  .catcus { color: #63dfbc; }
+  .metadata { margin-top: 12px; font-size: 12px; }
+  .field { display: block; padding-left: 2ch; }
+  .original .line, .original .metadata { opacity: var(--input-opacity, 1); }
+  .expanded .line, .expanded .metadata { opacity: var(--output-opacity, 1); }
+  .expanded .line { font-size: 11px; line-height: 1.5; }
+  .original .line > span::after, .metadata > span::after { content: attr(data-tail); visibility: hidden; }
+  .typing { box-shadow: 1.5px 0 currentColor; }
+  @container (max-width: 670px) {
+    .scene { font-size: 13px; }
+    .expanded .line { font-size: 11px; }
+    .metadata { font-size: 11px; }
+  }
+  @container (max-width: 612px) {
+    .field { padding-left: 2ch; text-indent: -1ch; text-wrap: balance; }
+  }
+  @container (max-width: 430px) {
+    .scene { font-size: 12px; }
+    .desc { display: block; padding-left: 1ch; }
+  }
+</style>
+
+<script>
+  import { animatePrompt } from './promptUpsampling';
+
+  const figure = document.querySelector<HTMLElement>('#prompt-upsampling');
+  if (figure) animatePrompt(figure);
+</script>

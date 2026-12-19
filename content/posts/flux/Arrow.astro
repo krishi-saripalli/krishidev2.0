@@ -1,0 +1,25 @@
+---
+/** An in-flow horizontal arrow that fills its grid cell. */
+interface Props {
+  /** Space left at both ends. */
+  inset?: string;
+}
+
+const { inset } = Astro.props;
+---
+
+<div class="arrow" style={inset ? { '--inset': inset } : undefined}></div>
+
+<style>
+  .arrow { height: 1px; margin: 0 var(--inset, 1.8cqi); position: relative; background: #64748b; }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 6px;
+    height: 6px;
+    border-top: 1px solid #94a3b8;
+    border-right: 1px solid #94a3b8;
+    transform: translateY(-3px) rotate(45deg);
+  }
+</style>

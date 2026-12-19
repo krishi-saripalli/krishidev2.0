@@ -1,0 +1,52 @@
+---
+/** A labelled stage in a diagram. */
+interface Props {
+  /** `trapezoid` narrows to the right (an encoder); `trapezoid-out` widens to the right (a decoder). */
+  shape?: 'rect' | 'trapezoid' | 'trapezoid-out';
+  size?: 'md' | 'sm';
+  /** Fill the parent's height and center the label, e.g. to meet wires at a row edge. */
+  stretch?: boolean;
+}
+
+const { shape = 'rect', size = 'md', stretch = false } = Astro.props;
+const points = shape === 'trapezoid' ? '1,1 139,25 139,63 1,87' : '1,25 139,1 139,87 1,63';
+---
+
+<div class:list={['box', shape === 'rect' ? 'rect' : 'trapezoid', size, { stretch }]}>
+  {shape !== 'rect' && (
+    <svg viewBox="0 0 140 88" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points={points} vector-effect="non-scaling-stroke" />
+    </svg>
+  )}
+  <slot />
+</div>
+
+<style>
+  .box {
+    --edge: #879cbd;
+    --fill: #1e304d;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    font-size: 13px;
+  }
+  .rect { padding: 9px 0; border: 1px solid var(--edge); background: var(--fill); }
+  .trapezoid { padding: clamp(21px, 5cqi, 34px) 0; isolation: isolate; }
+  .trapezoid svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    fill: var(--fill);
+    stroke: var(--edge);
+  }
+  .sm { font-size: 11px; line-height: 1.35; }
+  .sm.rect { padding: 6px 4px; }
+  .sm.trapezoid { padding: 6px 0; }
+  .stretch { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  @container (max-width: 520px) {
+    .box { font-size: 11px; }
+    .sm { font-size: 10px; }
+  }
+</style>

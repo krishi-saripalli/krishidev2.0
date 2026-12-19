@@ -1,13 +1,17 @@
-<figure class="sampling-banner" aria-label="Cells in a grid light up one at a time, leaving sampled cells dimmed">
+<figure class="sampling-banner" aria-label="Blocks of ASCII characters light up one at a time, then fade together">
   <canvas aria-hidden="true"></canvas>
 </figure>
 
 <script>
+  import { createAsciiGrid } from '../../lib/ascii';
   import { mountCanvas } from '../../lib/canvas';
 
   const canvas = document.querySelector<HTMLCanvasElement>('.sampling-banner canvas');
   if (canvas) {
     const columns = 20, rows = 7, steps = 40;
+    const blockWidth = 4, blockHeight = 3;
+    const drawGrid = createAsciiGrid(columns * blockWidth, rows * blockHeight);
+    const sampled = new Uint8Array(columns * rows);
     const sequences = [17, 83, 149].map(seed => {
       const cells = Array.from({ length: columns * rows }, (_, i) => i);
       for (let i = cells.length - 1; i > 0; i--) {
@@ -18,32 +22,20 @@
       return cells.slice(0, steps);
     });
     mountCanvas(canvas, (context, width, height, seconds) => {
-      const cellWidth = width / columns, cellHeight = height / rows;
       const elapsed = seconds * 7;
       const time = elapsed % 4.15;
       const reset = time < 3.1 ? 1 : Math.max(0, (4.15 - time) / 1.05);
       const sequence = sequences[Math.floor(elapsed / 4.15) % sequences.length];
 
+      sampled.fill(0);
       sequence.forEach((cell, index) => {
-        const age = time - index * .0625;
-        if (age < 0) return;
-        const opacity = .2 * reset;
-        context.fillStyle = `rgba(255, 255, 255, ${opacity})`;
-        context.fillRect((cell % columns) * cellWidth, Math.floor(cell / columns) * cellHeight, cellWidth, cellHeight);
+        if (time >= index * .0625) sampled[cell] = 1;
       });
 
-      context.strokeStyle = 'rgba(255, 255, 255, .3)';
-      context.lineWidth = 1;
-      context.beginPath();
-      for (let x = 0; x <= columns; x++) {
-        const position = Math.min(width - .5, Math.max(.5, x * cellWidth));
-        context.moveTo(position, 0); context.lineTo(position, height);
-      }
-      for (let y = 0; y <= rows; y++) {
-        const position = Math.min(height - .5, Math.max(.5, y * cellHeight));
-        context.moveTo(0, position); context.lineTo(width, position);
-      }
-      context.stroke();
+      drawGrid(context, width, height, seconds, (column, row) => {
+        const cell = Math.floor(row / blockHeight) * columns + Math.floor(column / blockWidth);
+        return sampled[cell] * reset;
+      });
     }, width => width * rows / columns);
   }
 </script>

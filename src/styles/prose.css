@@ -55,6 +55,7 @@ h2:hover .heading-anchor, h3:hover .heading-anchor, .heading-anchor:focus-visibl
 .prose table { border-collapse: collapse; font-size: 17px; width: 100%; }
 .prose td, .prose th { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
 .prose th { font-weight: 600; }
+.prose a[data-footnote-ref] { text-decoration: none; }
 .footnotes { border-top: 1px solid var(--line); margin-top: 60px; padding-top: 20px; font-size: 16px; color: var(--muted); }
 .prose .footnotes h2 { font-size: 20px; }
 .footnote-back-icon { display: inline-block; width: 1em; height: .75em; vertical-align: baseline; }

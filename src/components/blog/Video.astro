@@ -1,8 +1,8 @@
 ---
-interface Props { src: string; caption?: string; poster?: string; loop?: boolean; autoplay?: boolean; }
-const { src, caption, poster, loop = true, autoplay = true } = Astro.props;
+interface Props { src: string; caption?: string; poster?: string; loop?: boolean; autoplay?: boolean; controls?: boolean; ariaLabel?: string; }
+const { src, caption, poster, loop = true, autoplay = true, controls = true, ariaLabel } = Astro.props;
 ---
-<figure><video src={src} poster={poster} muted loop={loop} playsinline controls preload="metadata" data-autoplay={autoplay ? '' : undefined}></video>{caption && <figcaption>{caption}</figcaption>}</figure>
+<figure><video src={src} poster={poster} muted loop={loop} playsinline controls={controls || undefined} preload="metadata" aria-label={ariaLabel} data-autoplay={autoplay ? '' : undefined}></video>{caption && <figcaption>{caption}</figcaption>}</figure>
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach(video => {

@@ -1,0 +1,58 @@
+---
+/**
+ * One straight wire segment, absolutely positioned inside the nearest positioned ancestor
+ * (usually a grid cell). Positions accept any CSS length, e.g. `50%` or `calc(50% - 4px)`.
+ * Compose corners and junctions from several segments.
+ */
+interface Props {
+  axis: 'h' | 'v';
+  /** x of a vertical wire, y of a horizontal wire. */
+  at: string;
+  /** Start and end along the axis (top → bottom, left → right). */
+  from: string;
+  to: string;
+  /** Arrowhead at the start (pointing up/left) or the end (pointing down/right). */
+  head?: 'start' | 'end';
+  dashed?: boolean;
+  /** Draw over crossing wires with a background-colored gap, so crossings read as hops. */
+  halo?: boolean;
+}
+
+const { axis, at, from, to, head, dashed = false, halo = false } = Astro.props;
+const length = `calc(${to} - (${from}))`;
+const style = axis === 'v' ? { left: at, top: from, height: length } : { top: at, left: from, width: length };
+---
+
+<span class:list={['wire', axis, head, { dashed, halo }]} style={style} aria-hidden="true"></span>
+
+<style>
+  .wire {
+    --tone: #64748b;
+    --head: #94a3b8;
+    position: absolute;
+    pointer-events: none;
+    background: var(--tone);
+  }
+  .v { width: 1px; }
+  .h { height: 1px; }
+  .dashed.v { background: repeating-linear-gradient(to bottom, var(--tone) 0 3px, transparent 3px 6px); }
+  .dashed.h { background: repeating-linear-gradient(to right, var(--tone) 0 3px, transparent 3px 6px); }
+  .halo {
+    z-index: 2;
+    box-shadow:
+      -1px 0 var(--background), -2px 0 var(--background), -3px 0 var(--background),
+      1px 0 var(--background), 2px 0 var(--background), 3px 0 var(--background);
+  }
+  .start::after, .end::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-top: 1px solid var(--head);
+    border-right: 1px solid var(--head);
+  }
+  .v.end::after { left: -2.5px; bottom: 0; transform: rotate(135deg); }
+  .v.start::after { left: -2.5px; top: 0; transform: rotate(-45deg); }
+  .h.end::after { top: -2.5px; right: 0; transform: rotate(45deg); }
+  .h.start::after { top: -2.5px; left: 0; transform: rotate(-135deg); }
+</style>

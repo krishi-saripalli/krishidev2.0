@@ -1,0 +1,23 @@
+{
+  "prompt": "The fern and the catcus next to each other against a yellow pastel colored wall with soft shadows",
+  "boxes": [
+    {
+      "id": "fern",
+      "desc": "",
+      "from": "ref_image_1",
+      "src_bbox": [0.2, 0.111, 0.893, 0.867],
+      "tgt_bbox": [0.295, 0.503, 0.901, 0.974]
+    },
+    {
+      "id": "catcus",
+      "desc": "",
+      "from": "ref_image_0",
+      "src_bbox": [0.125, 0.241, 0.962, 0.826],
+      "tgt_bbox": [0, 0.01, 1, 0.48]
+    }
+  ],
+  "references": [
+    "ref_image_0: pasted-1797637905041-1.png",
+    "ref_image_1: pasted-1797637932879-1.png"
+  ]
+}

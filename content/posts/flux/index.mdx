@@ -1,0 +1,147 @@
+---
+title: "The Anatomy of FLUX 3 Image Klein"
+description: ""
+date: 2026-12-17
+tags: [FLUX, Diffusion, Flow Matching, Generative Models, Image Generation]
+draft: true
+featured: false
+---
+
+import PromptUpsampling from './PromptUpsampling.astro';
+import Encoding from './Encoding.astro';
+import TimestepConditioning from './TimestepConditioning.astro';
+import Block from './Block.astro';
+import Overview from './Overview.astro';
+import Video from '../../../src/components/blog/Video.astro';
+import fluxVideo from './flux-video.mp4?url';
+
+FLUX 3 Image Klein is a 5.6B parameter flow transformer open-sourced as part of the FLUX 3 family of multi-modal generative models.[^bfl-klein]
+
+From the Black Forest Labs docs[^bfl-docs]:
+
+> FLUX 3 Image Klein is a compact, open-weights version of FLUX 3 Image, designed for image editing. Write an edit instruction, generate an image from text, combine up to 10 references, or use bounding boxes to guide layouts. It runs faster and fits on consumer GPUs, down to an RTX 3090.
+
+These changes come in the wake of what seems to be an industry-wide move towards supporting composition and localized editing[^reve-layout] [^openai-images-2-5] [^ideogram-4-6], with a particular focus on preserving reference material over multi-turn edits.
+
+To see how each type of conditioning is used, consider a request that specifies a prompt along with some reference images and bounding boxes.
+
+<Video
+  src={fluxVideo}
+  controls={false}
+  ariaLabel="Composing a fern and cactus from two reference images with source and target bounding boxes in FLUX 3 Image Klein"
+/>
+
+### Inputs
+
+Bounding boxes specify relationships between entities in the reference images and the target image with a schema defining the name, source and pairs of box coordinates associated with the entity. For example:
+
+```json
+{
+    "id": "fern", 
+    "desc": "",
+    "from": "ref_image_1",
+    "src_bbox": [0.2, 0.111, 0.893, 0.867],
+    "tgt_bbox": [0.295, 0.503, 0.901, 0.974]
+}
+```
+
+The bounding box metadata is appended directly onto the user prompt as text. A fine-tuned Qwen3.5-9B reads that text alongside the reference images and rewrites the prompt to add more detail and to adhere to the conventions that the DiT expects. BFL
+refers to this process as prompt "upsampling".
+
+<PromptUpsampling />
+
+The upsampled prompt is turned into token embeddings using the text encoder from Qwen3-VL-4B. All reference images are encoded into latent embeddings
+using a VAE with a downsampling factor of 8. 2x2 patches of these latent grids are flattened into a single token and projected to the transformer's 
+hidden dimension. Noisy latent tokens are initialized to the size necessary for the desired output resolution once decoded.
+
+<Encoding />
+
+**Text**, **reference images** and **the output image** form the three modalities
+processed by the transformer.
+
+
+### Timestep Conditioning
+
+> Note on Flow Maps: BFL releases two versions of FLUX 3 Image Klein. The first is the base checkpoint that is sampled with 50 denoising steps, where
+each step produces the instantaneous velocity prediction at the point in the trajectory as in standard flow matching. 
+
+> The second is the 16-step distilled checkpoint trained using flow map distillation
+where the student learns to predict the average velocity between two timesteps on the trajectory.
+This amounts to conditioning on the sum of two timesteps instead of one.
+
+Sinusoidal timestep embeddings are projected to the hidden dimension of the model. Following the original DiT formulation, each transformer block receives timestep conditioning via Adaptive Layer Norm (AdaLN)[^dit22], which acts on the incoming activation into each transformer block (a pre-norm). Notably, a separate set of AdaLN parameters are learned per modality.
+
+<TimestepConditioning />
+
+### Early Blocks
+
+Each modality goes through its own set of five transformer blocks with self-attention. The blocks apply attention and a SwiGLU variant of the FFN [^shazeer20] in parallel on the modulated input before being added as residuals.
+
+<Block />
+
+### Single-Stream Blocks
+
+The activations from the self-attention blocks are flattened into a list of tokens and passed through 28 "single-stream" blocks (using the same architecture from the previous stage) where all token modalities attend to each other bidirectionally.
+
+<Block joint />
+
+### Sampling
+
+The output image tokens are extracted and projected back to the channel dimension of the VAE latents with an additional AdaLN before the projection, yielding the velocity prediction.
+
+Integrating the velocity predictions over all timesteps produces the denoised latent which is then decoded into the output.
+
+Putting it all together, we end up with this:
+
+<Overview />
+
+### Inference
+
+Running the model on an RTX 5090 in NVFP4 with the unoptimized reference code after a single dummy warmup pass produces the following latencies:
+
+| Stage | |
+| :--- | ---: |
+| Upsample prompt (`Qwen3.5-9B`) | 9.686 s |
+| Encode references | 0.0416 s |
+| Encode prompt (`Qwen3-VL-4B`) | 0.0599 s |
+| Denoise latent (16 steps) | 3.9813 s |
+| Decode latent | 0.2055 s |
+| **Total** | **13.9743 s** |
+
+The VAE is loaded in `float32` and the LLM modules in `bf16`. Upsampling runs serially in this case because the upsampler weights must be evicted from memory to make space
+for the other modules. More practical quantization formats for local inference are distributed by Unsloth [here](https://huggingface.co/unsloth/flux-3-image-klein-pup-GGUF).
+
+
+
+
+[^bfl-klein]: Black Forest Labs (2026). [*FLUX 3 Image Klein: open weights, 5.6B parameters*](https://bfl.ai/blog/flux-3-image-klein). Black Forest Labs Blog.
+
+[^bfl-docs]: Black Forest Labs (2026). [*FLUX 3 Image Klein*](https://docs.bfl.ml/flux_3/flux3_image_klein). Black Forest Labs Documentation.
+
+[^reve-layout]: Reve Team (2026). [*The Layout Bet*](https://blog.reve.com/posts/the-layout-bet/). Reve Blog.
+
+[^openai-images-2-5]: OpenAI (2026). [*Introducing ChatGPT Images 2.5*](https://openai.com/index/introducing-chatgpt-images-2-5/). OpenAI.
+
+[^ideogram-4-6]: Ideogram (2026). [*Ideogram 4.6: AI Image Editing Model and API, up to 4K*](https://ideogram.ai/models/4.6/). Ideogram.
+
+[^dit22]: William Peebles and Saining Xie (2022). [*Scalable Diffusion Models with Transformers*](https://arxiv.org/abs/2212.09748). arXiv:2212.09748.
+
+[^shazeer20]: Noam Shazeer (2020). [*GLU Variants Improve Transformer*](https://arxiv.org/abs/2002.05202). arXiv:2002.05202.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

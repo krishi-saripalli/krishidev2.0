@@ -10,7 +10,8 @@ test('post generator rejects traversal and refuses to overwrite an existing draf
   try {
     const run = (...args: string[]) => spawnSync(process.execPath, [generator, ...args], { cwd, encoding: 'utf8' });
     assert.equal(run('../escape').status, 1);
-    assert.equal(run('my-post', 'A "quoted" title').status, 0);
+    assert.equal(run('--', '../escape').status, 1);
+    assert.equal(run('--', 'my-post', 'A "quoted" title').status, 0);
     const file = path.join(cwd, 'content/posts/my-post/index.mdx');
     const before = fs.readFileSync(file, 'utf8');
     assert.match(before, /draft: true/);
@@ -20,7 +21,7 @@ test('post generator rejects traversal and refuses to overwrite an existing draf
   } finally { fs.rmSync(cwd, { recursive: true, force: true }); }
 });
 test('production output has portable pages and excludes unpublished routes', () => {
-  assert.ok(fs.existsSync('dist/index.html'), 'Run npm run build before npm test');
+  assert.ok(fs.existsSync('dist/index.html'), 'Run pnpm run build before pnpm test');
   assert.ok(fs.existsSync('dist/blog/index.html'));
   assert.ok(fs.existsSync('dist/404.html'));
   for (const slug of ['writing-lab', 'napa', 'taking-the-fall-off']) assert.equal(fs.existsSync(`dist/blog/${slug}/index.html`), false);

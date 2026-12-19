@@ -1,0 +1,80 @@
+---
+import { getImage } from 'astro:assets';
+import Arrow from './Arrow.astro';
+import Box from './Box.astro';
+import TokenStrip from './TokenStrip.astro';
+import cactus from './c7e6f28b32dad1dfdf51c04e5ab15d97.png';
+import fern from './8f585ba0a10e998c9ab1c4462fdfd4b5.png';
+
+const references = await Promise.all([cactus, fern].map(src =>
+  getImage({ src, height: 208, format: 'webp' })
+));
+---
+
+<figure id="input-encoding" role="img" aria-label="The Qwen3-VL-4B encoder produces text tokens with dotted outlines. The VAE encodes both plant photos into reference tokens with dashed outlines. The output tokens start as Gaussian noise, shown as grain-filled squares with solid outlines.">
+  <div class="lane" aria-hidden="true">
+    <div class="prompt">…the <span class="cactus">cactus &lt;cactus_1&gt;</span> as the lush <span class="fern">fern &lt;fern&gt;</span><span class="tail"> from the second image</span>…</div>
+    <Arrow />
+    <Box>Qwen3-VL-4B<br />encoder</Box>
+    <Arrow />
+    <div class="tokens">
+      <TokenStrip modality="text" />
+      <span>Text</span>
+    </div>
+  </div>
+  <div class="lane" aria-hidden="true">
+    <div class="photos">
+      {references.map(({ src, attributes }) => (
+        <span style={{ backgroundImage: `url("${src}")`, aspectRatio: `${attributes.width} / ${attributes.height}` }} />
+      ))}
+    </div>
+    <Arrow />
+    <Box shape="trapezoid">VAE<br />Encode</Box>
+    <Arrow />
+    <div class="tokens">
+      <TokenStrip modality="references" />
+      <span>References</span>
+    </div>
+  </div>
+  <div class="lane" aria-hidden="true">
+    <div class="distribution">𝒩(0, I)</div>
+    <Arrow />
+    <div class="tokens">
+      <TokenStrip modality="noise" />
+      <span>Noise</span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  figure { container-type: inline-size; }
+  .lane {
+    display: grid;
+    grid-template-columns: 30% 1fr 21% 1fr 30%;
+    align-items: center;
+    font: 12px/1.5 ui-monospace, Menlo, monospace;
+    color: #e0e7ef;
+    padding-bottom: 12px;
+  }
+  .lane + .lane { margin-top: clamp(24px, 5cqi, 36px); }
+  .cactus { color: #63dfbc; }
+  .fern { color: #83cdfb; }
+  .lane:last-child { padding-bottom: 26px; }
+  .photos { display: flex; justify-content: center; gap: 1.8cqi; }
+  .photos span { height: 15cqi; background: center / cover; }
+  .distribution { grid-column: 3; text-align: center; font: 18px Georgia, serif; }
+  .tokens { position: relative; }
+  .tokens span {
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    text-align: center;
+    color: var(--muted);
+  }
+  @container (max-width: 520px) {
+    .lane { grid-template-columns: 28% 1fr 30% 1fr 28%; }
+    .lane { font-size: 11px; }
+    .tail { display: none; }
+    .distribution { font-size: 15px; }
+    .photos { gap: 1cqi; }
+  }
+</style>

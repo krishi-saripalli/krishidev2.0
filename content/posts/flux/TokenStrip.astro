@@ -1,0 +1,38 @@
+---
+interface Props {
+  modality: 'text' | 'references' | 'noise';
+  /** Number of tokens to draw; the strip keeps the same token size and spacing. */
+  count?: number;
+}
+
+const { modality, count = 5 } = Astro.props;
+const grainId = modality === 'noise' ? `grain-${crypto.randomUUID()}` : undefined;
+---
+
+<svg class:list={[modality, { crop: count > 3 }]} viewBox={`-2 -2 ${40 * count - 4} 36`} preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+  {modality === 'noise' && (
+    <defs>
+      <filter id={grainId} x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" />
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="3" intercept="-1" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  )}
+  {Array.from({ length: count }, (_, i) => (
+    <rect class:list={{ outline: !grainId }} x={40 * i} width="32" height="32" filter={grainId && `url(#${grainId})`} />
+  ))}
+</svg>
+
+<style>
+  svg { display: block; width: 100%; overflow: hidden; }
+  /* Show three whole tokens on narrow screens so the outlines stay distinct. */
+  @container (max-width: 460px) {
+    .crop { aspect-ratio: 116 / 36; }
+  }
+  .outline { fill: none; stroke: currentColor; stroke-width: 1; }
+  .text .outline { stroke-dasharray: 0 4; stroke-linecap: round; stroke-width: 1.4; }
+  .references .outline { stroke-dasharray: 5 3; stroke-dashoffset: 2.5; }
+</style>

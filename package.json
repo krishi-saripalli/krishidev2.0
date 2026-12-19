@@ -2,6 +2,7 @@
   "name": "krishi-dev",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.11.1",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro check && astro build",
@@ -32,8 +33,5 @@
   },
   "engines": {
     "node": ">=22.23.4"
-  },
-  "overrides": {
-    "katex": "$katex"
   }
 }
