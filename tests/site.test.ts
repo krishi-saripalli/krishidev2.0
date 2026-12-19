@@ -30,3 +30,30 @@ test('production output has portable pages and excludes unpublished routes', () 
   assert.doesNotMatch(homepage, /_next\/|react-dom|Local drafts/);
   assert.doesNotMatch(fs.readFileSync('dist/blog/index.html', 'utf8'), /writing-lab|Local drafts/);
 });
+test('pages emit per-post Open Graph PNG stills and keep the default K image elsewhere', () => {
+  const meta = (html: string, attr: string, name: string) => {
+    const match = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]+)"`));
+    assert.ok(match, `Missing meta ${attr}="${name}"`);
+    return match[1];
+  };
+  const home = fs.readFileSync('dist/index.html', 'utf8');
+  assert.match(meta(home, 'property', 'og:image'), /\/opengraph\.png$/);
+  assert.equal(meta(home, 'property', 'og:image:width'), '1200');
+  assert.equal(meta(home, 'property', 'og:image:height'), '630');
+
+  const postImages = new Set<string>();
+  for (const slug of ['flux', 'logprobs']) {
+    const html = fs.readFileSync(`dist/blog/${slug}/index.html`, 'utf8');
+    const ogImage = meta(html, 'property', 'og:image');
+    assert.equal(meta(html, 'name', 'twitter:image'), ogImage);
+    assert.doesNotMatch(ogImage, /\/opengraph\.png$/);
+    assert.match(ogImage, /\.png$/);
+    const pathname = ogImage.startsWith('http') ? new URL(ogImage).pathname : ogImage;
+    assert.ok(fs.existsSync(path.join('dist', pathname)), `Missing built image ${pathname}`);
+    assert.equal(meta(html, 'property', 'og:image:width'), '2400');
+    assert.equal(meta(html, 'property', 'og:image:height'), '1260');
+    assert.doesNotMatch(meta(html, 'property', 'og:image:alt'), /Lora K/);
+    postImages.add(ogImage);
+  }
+  assert.equal(postImages.size, 2);
+});

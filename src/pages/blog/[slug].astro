@@ -16,8 +16,19 @@ const { Content } = await render(post);
 const posts = await getPosts();
 const index = posts.findIndex(item => item.id === post.id);
 const next = index >= 0 ? posts[index + 1] : undefined;
+const ogImage = post.data.ogImage;
+const ogImageType = ogImage ? `image/${ogImage.format === 'jpg' ? 'jpeg' : ogImage.format}` : undefined;
 ---
-<Base title={post.data.title} draft={post.data.draft} type="article">
+<Base
+  title={post.data.title}
+  draft={post.data.draft}
+  type="article"
+  image={ogImage?.src}
+  imageAlt={post.data.ogImageAlt}
+  imageWidth={ogImage?.width}
+  imageHeight={ogImage?.height}
+  imageType={ogImageType}
+>
   <div class="post-page page-enter">
     <header class="post-header">
       <div class="post-title-row">

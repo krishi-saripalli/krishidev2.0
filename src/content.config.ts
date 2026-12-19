@@ -12,6 +12,8 @@ const posts = defineCollection({
     featured: z.boolean().default(false),
     hero: image().optional(),
     heroAlt: z.string().optional(),
+    ogImage: image().optional(),
+    ogImageAlt: z.string().optional(),
   }),
 });
 export const collections = { posts };

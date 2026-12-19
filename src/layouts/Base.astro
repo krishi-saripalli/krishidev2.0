@@ -3,12 +3,35 @@ import '@fontsource-variable/lora';
 import '@fontsource-variable/lora/wght-italic.css';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
-interface Props { title?: string; noSnippet?: boolean; draft?: boolean; type?: 'website' | 'article'; }
-const { title, noSnippet = false, draft = false, type = 'website' } = Astro.props;
+interface Props {
+  title?: string;
+  noSnippet?: boolean;
+  draft?: boolean;
+  type?: 'website' | 'article';
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageType?: string;
+}
+const {
+  title,
+  noSnippet = false,
+  draft = false,
+  type = 'website',
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  imageType = 'image/png',
+} = Astro.props;
 const pageTitle = title ?? 'Krishi Saripalli';
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const imageUrl = Astro.site ? new URL('/opengraph.png', Astro.site).href : '/opengraph.png';
-const imageAlt = 'A large finely dotted-outline Lora K on a deep navy background';
+const ogImagePath = image ?? '/opengraph.png';
+const imageUrl = Astro.site ? new URL(ogImagePath, Astro.site).href : ogImagePath;
+const ogImageAlt = imageAlt ?? (image ? pageTitle : 'A large finely dotted-outline Lora K on a deep navy background');
+const ogImageWidth = imageWidth ?? (image ? undefined : 1200);
+const ogImageHeight = imageHeight ?? (image ? undefined : 630);
 ---
 <!doctype html>
 <html lang="en">
@@ -21,15 +44,15 @@ const imageAlt = 'A large finely dotted-outline Lora K on a deep navy background
     <meta property="og:title" content={pageTitle} />
     <meta property="og:type" content={type} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:type" content={imageType} />
+    {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
+    {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
+    <meta property="og:image:alt" content={ogImageAlt} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:image" content={imageUrl} />
-    <meta name="twitter:image:alt" content={imageAlt} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     {canonical && <link rel="canonical" href={canonical} />}
     {draft && <meta name="robots" content="noindex, nofollow" />}
   </head>
