@@ -13,9 +13,6 @@ export async function getStaticPaths() {
 interface Props { post: Post; }
 const { post } = Astro.props;
 const { Content } = await render(post);
-const posts = await getPosts();
-const index = posts.findIndex(item => item.id === post.id);
-const next = index >= 0 ? posts[index + 1] : undefined;
 const ogImage = post.data.ogImage;
 const ogImageType = ogImage ? `image/${ogImage.format === 'jpg' ? 'jpeg' : ogImage.format}` : undefined;
 ---
@@ -31,10 +28,7 @@ const ogImageType = ogImage ? `image/${ogImage.format === 'jpg' ? 'jpeg' : ogIma
 >
   <div class="post-page page-enter">
     <header class="post-header">
-      <div class="post-title-row">
-        <a href="/blog/" class="post-back" aria-label="All writing"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h16a7 7 0 0 1 7 7v2M11 3 5 9l6 6" /></svg></a>
-        <h1>{post.data.title}</h1>
-      </div>
+      <h1>{post.data.title}</h1>
       <time class="post-date" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
       {post.data.hero && <figure><Image src={post.data.hero} alt={post.data.heroAlt ?? post.data.title} class="post-hero" /></figure>}
       {post.id === 'logprobs' && <SamplingBanner />}
@@ -43,7 +37,6 @@ const ogImageType = ogImage ? `image/${ogImage.format === 'jpg' ? 'jpeg' : ogIma
     <div class="reading-layout">
       <article class="prose"><Content /></article>
     </div>
-    {next && <footer class="post-footer"><a href={`/blog/${next.id}/`}>Next: {next.data.title} →</a></footer>}
   </div>
 </Base>
 <script>

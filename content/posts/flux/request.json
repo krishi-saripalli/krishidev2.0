@@ -1,5 +1,5 @@
 {
-  "prompt": "The fern and the catcus next to each other against a yellow pastel colored wall with soft shadows",
+  "prompt": "The fern and the cactus next to each other against a yellow pastel colored wall with soft shadows",
   "boxes": [
     {
       "id": "fern",
@@ -9,7 +9,7 @@
       "tgt_bbox": [0.295, 0.503, 0.901, 0.974]
     },
     {
-      "id": "catcus",
+      "id": "cactus",
       "desc": "",
       "from": "ref_image_0",
       "src_bbox": [0.125, 0.241, 0.962, 0.826],

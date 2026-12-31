@@ -1,12 +1,10 @@
 ---
 import ExternalLinkIcon from './ExternalLinkIcon.astro';
-interface Props { hideName?: boolean; }
-const { hideName = false } = Astro.props;
 const pathname = Astro.url.pathname;
 ---
 <header class="site-header" data-nosnippet>
   <div class="nav-inner">
-    {!hideName && <a href="/" class="wordmark">Krishi Saripalli</a>}
+    <a href="/" class="wordmark">Krishi Saripalli</a>
     <nav class="desktop-nav" aria-label="Main navigation">
       <a href="/blog/" aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Writing</a>
       <a href="https://github.com/krishi-saripalli">GitHub <ExternalLinkIcon /></a>

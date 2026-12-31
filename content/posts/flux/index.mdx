@@ -101,7 +101,9 @@ Putting it all together, we end up with this:
 
 Running the model on an RTX 5090 in NVFP4 with the unoptimized reference code after a single dummy warmup pass produces the following latencies:
 
-| Stage | |
+<div class="timing-table">
+
+| Stage | Time |
 | :--- | ---: |
 | Upsample prompt (`Qwen3.5-9B`) | 9.686 s |
 | Encode references | 0.0416 s |
@@ -109,6 +111,8 @@ Running the model on an RTX 5090 in NVFP4 with the unoptimized reference code af
 | Denoise latent (16 steps) | 3.9813 s |
 | Decode latent | 0.2055 s |
 | **Total** | **13.9743 s** |
+
+</div>
 
 The VAE is loaded in `float32` and the LLM modules in `bf16`. Upsampling runs serially in this case because the upsampler weights must be evicted from memory to make space
 for the other modules. More practical quantization formats for local inference are distributed by Unsloth [here](https://huggingface.co/unsloth/flux-3-image-klein-pup-GGUF).

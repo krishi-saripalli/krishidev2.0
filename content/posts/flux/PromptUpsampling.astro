@@ -20,9 +20,9 @@ const metadata = boxes.flatMap(({ id, desc, from, src_bbox, tgt_bbox }, i) => [
   { id, field: 'field', text: `"src_bbox": [${src_bbox.join(', ')}],` },
   { id, field: 'field', text: `"tgt_bbox": [${tgt_bbox.join(', ')}]${i === boxes.length - 1 ? '}]' : '},'}` },
 ]);
-const highlight = (text: string) => text.split(/(\bfern\b|\bcatcus\b|\bcactus\b|<(?:fern|cactus)(?:_\d+)?>)/).map(part => ({
+const highlight = (text: string) => text.split(/(\bfern\b|\bcactus\b|<(?:fern|cactus)(?:_\d+)?>)/).map(part => ({
   text: part,
-  color: part.includes('fern') ? 'fern' : /catcus|cactus/.test(part) ? 'catcus' : '',
+  color: part.includes('fern') ? 'fern' : part.includes('cactus') ? 'cactus' : '',
 }));
 ---
 
@@ -43,10 +43,14 @@ const highlight = (text: string) => text.split(/(\bfern\b|\bcatcus\b|\bcactus\b|
 <style>
   figure { container-type: inline-size; }
   .scene {
+    /* Scale the entire composition from the 680px reading column. */
+    --unit: calc(100cqi / 680);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 5cqi, 36px);
-    font: 14px/1.55 ui-monospace, Menlo, monospace;
+    gap: 5cqi;
+    font: calc(14 * var(--unit))/1.55 ui-monospace, Menlo, monospace;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
     color: #e0e7ef;
     position: relative;
   }
@@ -57,26 +61,14 @@ const highlight = (text: string) => text.split(/(\bfern\b|\bcatcus\b|\bcactus\b|
     border-left: 1px solid var(--line);
   }
   .fern { color: #83cdfb; }
-  .catcus { color: #63dfbc; }
-  .metadata { margin-top: 12px; font-size: 12px; }
+  .cactus { color: #63dfbc; }
+  .metadata { margin-top: 1em; font-size: calc(12 * var(--unit)); }
   .field { display: block; padding-left: 2ch; }
   .original .line, .original .metadata { opacity: var(--input-opacity, 1); }
   .expanded .line, .expanded .metadata { opacity: var(--output-opacity, 1); }
-  .expanded .line { font-size: 11px; line-height: 1.5; }
+  .expanded .line { font-size: calc(11 * var(--unit)); line-height: 1.5; }
   .original .line > span::after, .metadata > span::after { content: attr(data-tail); visibility: hidden; }
-  .typing { box-shadow: 1.5px 0 currentColor; }
-  @container (max-width: 670px) {
-    .scene { font-size: 13px; }
-    .expanded .line { font-size: 11px; }
-    .metadata { font-size: 11px; }
-  }
-  @container (max-width: 612px) {
-    .field { padding-left: 2ch; text-indent: -1ch; text-wrap: balance; }
-  }
-  @container (max-width: 430px) {
-    .scene { font-size: 12px; }
-    .desc { display: block; padding-left: 1ch; }
-  }
+  .typing { box-shadow: calc(1.5 * var(--unit)) 0 currentColor; }
 </style>
 
 <script>
